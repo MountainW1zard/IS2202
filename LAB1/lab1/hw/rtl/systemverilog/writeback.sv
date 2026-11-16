@@ -44,7 +44,7 @@ module writeback
       3'b101: loaded = {16'b0, shifted[15:0]}; // lhu
       3'b010: loaded = shifted;
       default: loaded = '0;
-    end
+    endcase
   end
 
   always_comb begin

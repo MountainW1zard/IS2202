@@ -25,8 +25,8 @@ module fetch
   // TODO (Assignment 1.3): a fetch is issued when the core runs, the
   // pipeline is not held and the execute stage is not redirecting us (the
   // current PC is then wrong).
-  assign issue = 1'b0;
-  assign issue = run & ~stall & ~redirect.valid;
+  // assign issue = 1'b0;
+  assign issue = run & ~stall & ~redirect.taken;
 
   always_ff @(posedge clk) begin
     // TODO (Assignment 1.3): on reset load BaseAddress into the program
@@ -48,20 +48,6 @@ module fetch
       else if(issue)
         ProgramCounter <= ProgramCounter + 4;
     end
-
-    if(reset) begin
-      ProgramCounter = Word'(BaseAddress);
-      fetched.valid <= 1'b0;
-    else if(!stall)
-      fetched.pc = pc;
-      fetched.valid = issue;
-      if(redirect.taken)
-        pc = redirect.target;
-      else
-        pc = pc + 4;
-    end
-
-
   end
 
 endmodule

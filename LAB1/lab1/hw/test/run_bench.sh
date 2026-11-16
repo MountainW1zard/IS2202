@@ -5,7 +5,8 @@
 set -u
 BASE=${1:-0}
 MEMBYTES=${2:-8192}
-RISCV=${RISCV:-/opt/riscv/bin/riscv32-unknown-elf}
+RISCV=${RISCV:-/opt/riscv-gcc/2026.08.27/bin/riscv32-unknown-elf}
+#RISCV=${RISCV:-/opt/riscv/bin/riscv32-unknown-elf}
 TB=test
 B=$TB/bench
 BUILD=$TB/build; mkdir -p $BUILD

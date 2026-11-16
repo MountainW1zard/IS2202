@@ -72,7 +72,7 @@ module decode
   // formats in the lab text; imm_i and imm_u above show the two patterns).
   assign imm_s = {{20{cur[31]}}, cur[31:25], cur[11:7]};
   assign imm_b = {{19{cur[31]}}, cur[31], cur[7], cur[30:25], cur[11:8], 1'b0};
-  assign imm_j = {{11{cur[31]}}, cur[19:12], cur[20], cur[30:21], 1'b0};
+  assign imm_j = {{12{cur[31]}}, cur[19:12], cur[20], cur[30:21], 1'b0};
 
   //---------------------------- Register file read --------------------------
   // TODO (Assignment 1.4): x0 must always read as zero, and a value being
@@ -200,14 +200,18 @@ module decode
         opLOAD: begin
           ex.op1_src  <= OP1_RS1;
           ex.op2_src  <= OP2_IMM;
+	  ex.alu_op   <= aluADD;
           ex.imm      <= imm_i;
           ex.rd       <= rd;
+	  ex.mem_rd   <= 1'b1;
         end
 
         opSTORE: begin
           ex.op1_src  <= OP1_RS1;
           ex.op2_src  <= OP2_IMM;
           ex.imm      <= imm_s;
+	  ex.alu_op   <= aluADD;
+	  ex.mem_wr   <= 1'b1;
           //ex.rd       <= rd;
         end
 
@@ -215,12 +219,16 @@ module decode
           ex.op1_src  <= OP1_RS1;
           ex.op2_src  <= OP2_IMM;
           ex.imm      <= imm_i;
+	  ex.alu_op   <= {1'b0, funct3};
+	  ex.alu_alt  <= (funct3 == 3'b101) ? cur[30] : 1'b0;
           ex.rd       <= rd;
         end
 
         opREG: begin
           ex.op1_src  <= OP1_RS1;
           ex.op2_src  <= OP2_RS2;
+	  ex.alu_op   <= {1'b0, funct3};
+	  ex.alu_alt  <= cur[30];
           ex.rd       <= rd;
         end
 
