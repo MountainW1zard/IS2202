@@ -58,6 +58,8 @@ module decode_tb #(parameter int Selb = 0);     // 1: also test selb (Assignment
 
     // ADDI x7, x5, -3
     decode_instr(enc_i(opIMM, 3'b000, 7, 5, -3));
+    $display("ADDI: funct3=%b alu_op=%b alu_alt=%b expected alu_op=%b",
+         3'b000, decoded.alu_op, decoded.alu_alt, aluADD);
     check(decoded.valid == 1, "addi: valid", fails);
     check(decoded.pc == 32'h00000040, "addi: pc", fails);
     check(decoded.op1_src == OP1_RS1 && decoded.op2_src == OP2_IMM, "addi: operand sources", fails);

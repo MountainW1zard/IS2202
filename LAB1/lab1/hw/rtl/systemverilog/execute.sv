@@ -60,7 +60,7 @@ module execute
       // and how the result is written.
       // DONE
       aluADD:   alu_res = decoded.alu_alt ? (A - B) : (A + B);
-      aluSLL:   alu_res = A << B[4:0]);         // << is logical, <<< is arithmetic
+      aluSLL:   alu_res = A << B[4:0];         // << is logical, <<< is arithmetic
       aluSLT:   alu_res = $signed(A) < $signed(B);
       aluSLTU:  alu_res = $unsigned(A) < $unsigned(B);
       aluXOR:   alu_res = A ^ B;
@@ -68,8 +68,7 @@ module execute
       aluOR:    alu_res = A | B;
       aluAND:   alu_res = A & B;
       // TODO (Assignment 4.1): aluSELB, rd = rs2 if rs1[0] else 0
-      //aluSELB:  alu_res = B & {32{A[0]}};
-      aluSELB:  alu_res = a[0] ? B : 0;
+      aluSELB:	alu_res = A[0] ? B : 0;
       default: alu_res = '0;
     endcase
   end // taken = J_BRANCH & !J_NONE

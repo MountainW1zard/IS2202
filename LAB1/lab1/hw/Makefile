@@ -1,5 +1,6 @@
 # 5-stage RV32I core: compile and simulate with QuestaSim
-RISCV  ?= /opt/riscv/bin/riscv32-unknown-elf
+RISCV  ?= /opt/riscv-gcc/2026.08.27/bin/riscv32-unknown-elf
+# RISCV  ?= /opt/riscv/bin/riscv32-unknown-elf
 VSIM    = vsim -c -quiet
 # Base address of the core (SRAM + status register) and SRAM size
 BASE     ?= 0

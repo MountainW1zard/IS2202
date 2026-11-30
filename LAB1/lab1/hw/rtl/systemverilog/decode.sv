@@ -72,7 +72,7 @@ module decode
   // formats in the lab text; imm_i and imm_u above show the two patterns).
   assign imm_s = {{20{cur[31]}}, cur[31:25], cur[11:7]};
   assign imm_b = {{19{cur[31]}}, cur[31], cur[7], cur[30:25], cur[11:8], 1'b0};
-  assign imm_j = {{11{cur[31]}}, cur[19:12], cur[20], cur[30:21], 1'b0};
+  assign imm_j = {{12{cur[31]}}, cur[19:12], cur[20], cur[30:21], 1'b0};
 
   //---------------------------- Register file read --------------------------
   // TODO (Assignment 1.4): x0 must always read as zero, and a value being
@@ -111,8 +111,8 @@ module decode
   //---------------------------- Registers read (to the hazard unit) ---------
   // TODO (Assignment 4.1): the custom-0 instruction reads rs1 and rs2 too
   assign uses_rs1 = (opc == opJALR || opc == opBRANCH || opc == opLOAD ||
-                     opc == opSTORE || opc == opIMM || opc == opREG || opCUSTOM0);
-  assign uses_rs2 = (opc == opBRANCH || opc == opSTORE || opc == opREG || opCUSTOM0);
+                     opc == opSTORE || opc == opIMM || opc == opREG || opc == opCUSTOM0);
+  assign uses_rs2 = (opc == opBRANCH || opc == opSTORE || opc == opREG || opc == opCUSTOM0);
 
   assign id_rs1 = (fetched.valid && uses_rs1) ? rs1 : '0;
   assign id_rs2 = (fetched.valid && uses_rs2) ? rs2 : '0;
@@ -200,14 +200,18 @@ module decode
         opLOAD: begin
           ex.op1_src  <= OP1_RS1;
           ex.op2_src  <= OP2_IMM;
+	  ex.alu_op   <= aluADD;
           ex.imm      <= imm_i;
           ex.rd       <= rd;
+	  ex.mem_rd   <= 1'b1;
         end
 
         opSTORE: begin
           ex.op1_src  <= OP1_RS1;
           ex.op2_src  <= OP2_IMM;
           ex.imm      <= imm_s;
+	  ex.alu_op   <= aluADD;
+	  ex.mem_wr   <= 1'b1;
           //ex.rd       <= rd;
         end
 
@@ -215,23 +219,27 @@ module decode
           ex.op1_src  <= OP1_RS1;
           ex.op2_src  <= OP2_IMM;
           ex.imm      <= imm_i;
+	  ex.alu_op   <= {1'b0, funct3};
+	  ex.alu_alt  <= (funct3 == 3'b101) ? cur[30] : 1'b0;
           ex.rd       <= rd;
         end
 
         opREG: begin
           ex.op1_src  <= OP1_RS1;
           ex.op2_src  <= OP2_RS2;
+	  ex.alu_op   <= {1'b0, funct3};
+	  ex.alu_alt  <= cur[30];
           ex.rd       <= rd;
         end
 
         // TODO (Assignment 4.1): decode the custom-0 opcode (selb, R-type,
         // funct3 = 0): operands rs1 and rs2, ALU operation aluSELB, writes rd.
-        opCUSTOM0: begin
-          ex.op1_src  <= OP1_RS1;
-          ex.op2_src  <= OP2_RS2;
-          ex.rd       <= rd;
-          ex.alu_op   <= aluSELB;
-        end
+	opCUSTOM0: begin
+	  ex.op1_src  <= OP1_RS1;
+	  ex.op2_src  <= OP2_RS2;
+	  ex.alu_op   <= aluSELB;
+	  ex.rd	      <= rd;
+  	end
 
         opSYSTEM: begin
           if (funct3 == 3'b000 && cur[20]) begin      // EBREAK: stop the core

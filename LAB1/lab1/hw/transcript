@@ -1,0 +1,27 @@
+# ** Note: (vsim-220) '/opt/quartus-prime/25.1/questa_fse/linux_x86_64/../modelsim.ini' is used as the ini file.
+# vsim -c -quiet work.decode_tb -do "set NumericStdNoWarnings 1; run -all; quit -f" -gSelb=1 
+# Start time: 12:00:13 on Nov 17,2026
+# ** Note: (vsim-3812) Design is being optimized...
+# ** Note: (vopt-220) '/opt/quartus-prime/25.1/questa_fse/linux_x86_64/../modelsim.ini' is used as the ini file.
+# //  Questa Altera Starter FPGA Edition-64
+# //  Version 2025.2 linux_x86_64 May 31 2025
+# //
+# // Unpublished work. Copyright 2025 Siemens
+# //
+# // This material contains trade secrets or otherwise confidential information
+# // owned by Siemens Industry Software Inc. or its affiliates (collectively,
+# // "SISW"), or its licensors. Access to and use of this information is strictly
+# // limited as set forth in the Customer's applicable agreements with SISW.
+# //
+# // This material may not be copied, distributed, or otherwise disclosed outside
+# // of the Customer's facilities without the express written permission of SISW,
+# // and may not be used in any way not expressly authorized by SISW.
+# //
+# set NumericStdNoWarnings 1
+# 1
+#  run -all
+# ADDI: funct3=000 alu_op=0000 alu_alt=0 expected alu_op=0000
+# ** Note: decode: PASS
+#  quit -f
+# End time: 12:00:14 on Nov 17,2026, Elapsed time: 0:00:01
+# Errors: 0, Warnings: 0

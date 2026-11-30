@@ -2,7 +2,8 @@
 #   make            builds every example (*.bin)
 #   make run P=hello   loads and runs one with is2202-run (--wait for programs that halt)
 #   make disasm P=crc  disassembles one (the .elf files are kept for this)
-RISCV  ?= /opt/riscv/bin/riscv32-unknown-elf
+#RISCV  ?= /opt/riscv/bin/riscv32-unknown-elf
+RISCV  ?= /opt/riscv-gcc/2026.08.27/bin/riscv32-unknown-elf
 BASE   ?= 0
 MEMBYTES ?= 8192
 # GCC 15+ may turn the bit-serial CRC loop into a table lookup at -O2; keep it
