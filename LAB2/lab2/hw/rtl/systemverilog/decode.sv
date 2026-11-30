@@ -226,14 +226,18 @@ module decode
         opLOAD: begin
           ex.op1_src  <= OP1_RS1;
           ex.op2_src  <= OP2_IMM;
+	  ex.alu_op   <= aluADD;
           ex.imm      <= imm_i;
           ex.rd       <= rd;
+	  ex.mem_rd   <= 1'b1;
         end
 
         opSTORE: begin
           ex.op1_src  <= OP1_RS1;
           ex.op2_src  <= OP2_IMM;
           ex.imm      <= imm_s;
+	  ex.alu_op   <= aluADD;
+	  ex.mem_wr   <= 1'b1;
           //ex.rd       <= rd;
         end
 
@@ -241,12 +245,16 @@ module decode
           ex.op1_src  <= OP1_RS1;
           ex.op2_src  <= OP2_IMM;
           ex.imm      <= imm_i;
+	  ex.alu_op   <= {1'b0, funct3};
+	  ex.alu_alt  <= (funct3 == 3'b101) ? cur[30] : 1'b0;
           ex.rd       <= rd;
         end
 
         opREG: begin
           ex.op1_src  <= OP1_RS1;
           ex.op2_src  <= OP2_RS2;
+	  ex.alu_op   <= {1'b0, funct3};
+	  ex.alu_alt  <= cur[30];
           ex.rd       <= rd;
         end
 
