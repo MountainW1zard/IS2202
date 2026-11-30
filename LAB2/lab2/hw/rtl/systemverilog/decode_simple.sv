@@ -238,12 +238,16 @@ module decode_simple
           ex.op1_src  <= OP1_RS1;
           ex.op2_src  <= OP2_IMM;
           ex.imm      <= imm_i;
+	  ex.alu_op   <= {1'b0, funct3};
+	  ex.alu_alt  <= (funct3 == 3'b101) ? cur[30] : 1'b0;
           ex.rd       <= rd;
         end
 
         opREG: begin
           ex.op1_src  <= OP1_RS1;
           ex.op2_src  <= OP2_RS2;
+	  ex.alu_op   <= {1'b0, funct3};
+	  ex.alu_alt  <= cur[30];
           ex.rd       <= rd;
         end
 

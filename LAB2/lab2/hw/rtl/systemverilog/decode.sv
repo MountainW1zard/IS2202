@@ -69,7 +69,7 @@ module decode
   // formats in the lab text; imm_i and imm_u above show the two patterns).
   assign imm_s = {{20{cur[31]}}, cur[31:25], cur[11:7]};
   assign imm_b = {{19{cur[31]}}, cur[31], cur[7], cur[30:25], cur[11:8], 1'b0};
-  assign imm_j = {{11{cur[31]}}, cur[19:12], cur[20], cur[30:21], 1'b0};
+  assign imm_j = {{12{cur[31]}}, cur[19:12], cur[20], cur[30:21], 1'b0};
 
   //---------------------------- Register file read --------------------------
   // TODO (Assignment 1.4): x0 must always read as zero, and a value being
