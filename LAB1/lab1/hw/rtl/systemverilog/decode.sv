@@ -111,8 +111,8 @@ module decode
   //---------------------------- Registers read (to the hazard unit) ---------
   // TODO (Assignment 4.1): the custom-0 instruction reads rs1 and rs2 too
   assign uses_rs1 = (opc == opJALR || opc == opBRANCH || opc == opLOAD ||
-                     opc == opSTORE || opc == opIMM || opc == opREG);
-  assign uses_rs2 = (opc == opBRANCH || opc == opSTORE || opc == opREG);
+                     opc == opSTORE || opc == opIMM || opc == opREG || opc == opCUSTOM0);
+  assign uses_rs2 = (opc == opBRANCH || opc == opSTORE || opc == opREG || opc == opCUSTOM0);
 
   assign id_rs1 = (fetched.valid && uses_rs1) ? rs1 : '0;
   assign id_rs2 = (fetched.valid && uses_rs2) ? rs2 : '0;
@@ -182,8 +182,8 @@ module decode
         // (rd = rs1 op rs2; the alternative operation is bit 30).
 
         opJALR: begin
-          ex.op1_src  <= OP1_RS1;
-          ex.op2_src  <= OP2_IMM;
+          ex.op1_src  <= OP1_PC;
+          ex.op2_src  <= OP2_FOUR;
           ex.imm      <= imm_i;
           ex.jump     <= J_JALR;
           ex.rd       <= rd;
@@ -234,6 +234,12 @@ module decode
 
         // TODO (Assignment 4.1): decode the custom-0 opcode (selb, R-type,
         // funct3 = 0): operands rs1 and rs2, ALU operation aluSELB, writes rd.
+	opCUSTOM0: begin
+	  ex.op1_src  <= OP1_RS1;
+	  ex.op2_src  <= OP2_RS2;
+	  ex.alu_op   <= aluSELB;
+	  ex.rd	      <= rd;
+  	end
 
         opSYSTEM: begin
           if (funct3 == 3'b000 && cur[20]) begin      // EBREAK: stop the core

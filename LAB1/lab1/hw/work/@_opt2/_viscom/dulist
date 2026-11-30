@@ -1,6 +1,6 @@
 1 9 riscv_lib 4 fast 54 /afs/kth.se/home/s/i/simonsev/IS2202/LAB1/lab1/hw/work 0 0 0 0 120 0
 1 8 unit_lib 4 fast 54 /afs/kth.se/home/s/i/simonsev/IS2202/LAB1/lab1/hw/work 0 0 131072 0 302 0
-1 20 writeback_tb_sv_unit 4 fast 54 /afs/kth.se/home/s/i/simonsev/IS2202/LAB1/lab1/hw/work 0 0 0 131072 0 0
-1 17 writeback_sv_unit 4 fast 54 /afs/kth.se/home/s/i/simonsev/IS2202/LAB1/lab1/hw/work 0 0 0 0 0 0
-1 9 writeback 4 fast 54 /afs/kth.se/home/s/i/simonsev/IS2202/LAB1/lab1/hw/work 0 0 0 0 132 0
-1 12 writeback_tb 4 fast 54 /afs/kth.se/home/s/i/simonsev/IS2202/LAB1/lab1/hw/work 0 0 0 131072 537 0
+1 17 decode_tb_sv_unit 4 fast 54 /afs/kth.se/home/s/i/simonsev/IS2202/LAB1/lab1/hw/work 0 0 0 131072 0 0
+1 14 decode_sv_unit 4 fast 54 /afs/kth.se/home/s/i/simonsev/IS2202/LAB1/lab1/hw/work 0 0 0 0 0 0
+1 6 decode 4 fast 54 /afs/kth.se/home/s/i/simonsev/IS2202/LAB1/lab1/hw/work 0 0 131072 0 672 0
+1 9 decode_tb 4 fast 54 /afs/kth.se/home/s/i/simonsev/IS2202/LAB1/lab1/hw/work 0 0 262144 131072 2372 0

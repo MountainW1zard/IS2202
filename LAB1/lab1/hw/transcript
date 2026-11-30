@@ -1,6 +1,6 @@
 # ** Note: (vsim-220) '/opt/quartus-prime/25.1/questa_fse/linux_x86_64/../modelsim.ini' is used as the ini file.
-# vsim -c -quiet work.writeback_tb -do "set NumericStdNoWarnings 1; run -all; quit -f" 
-# Start time: 15:14:19 on Nov 16,2026
+# vsim -c -quiet work.decode_tb -do "set NumericStdNoWarnings 1; run -all; quit -f" -gSelb=1 
+# Start time: 12:00:13 on Nov 17,2026
 # ** Note: (vsim-3812) Design is being optimized...
 # ** Note: (vopt-220) '/opt/quartus-prime/25.1/questa_fse/linux_x86_64/../modelsim.ini' is used as the ini file.
 # //  Questa Altera Starter FPGA Edition-64
@@ -20,14 +20,8 @@
 # set NumericStdNoWarnings 1
 # 1
 #  run -all
-# ** Error: FAILED: lb 1: got 00000078
-# ** Error: FAILED: lb 3 negative: got 00000078
-# ** Error: FAILED: lbu 3: got 00000078
-# ** Error: FAILED: lh 2: got 00005678
-# ** Error: FAILED: lh 2 negative: got 00005678
-# ** Error: FAILED: lhu 2: got 00005678
-# ** Error: FAILED: external lb: packet data, sign extended
-# ** Error: writeback: FAIL, 7 check(s) failed
+# ADDI: funct3=000 alu_op=0000 alu_alt=0 expected alu_op=0000
+# ** Note: decode: PASS
 #  quit -f
-# End time: 15:14:20 on Nov 16,2026, Elapsed time: 0:00:01
-# Errors: 8, Warnings: 0
+# End time: 12:00:14 on Nov 17,2026, Elapsed time: 0:00:01
+# Errors: 0, Warnings: 0

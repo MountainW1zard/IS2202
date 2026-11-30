@@ -1,1 +1,1 @@
-/opt/quartus-prime/25.1/questa_fse/linux_x86_64/VisualizerRls/bin/viscom -nolock -quiet -jmem_size 1327536 work.writeback_tb -quiet -auto_acc_if_foreign -work work -allow_unnamed -o _opt2 -id 1-00be43b8c9cf-6afb0fbb-7d038-30f8e
+/opt/quartus-prime/25.1/questa_fse/linux_x86_64/VisualizerRls/bin/viscom -nolock -quiet -jmem_size 1327536 work.decode_tb -quiet -auto_acc_if_foreign -work work -allow_unnamed -o _opt2 -id 1-00be43b8c818-6afc33bd-69636-f154

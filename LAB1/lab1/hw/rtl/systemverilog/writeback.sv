@@ -31,7 +31,8 @@ module writeback
 
   // TODO (Assignment 1.6): shift the addressed byte or halfword down to
   // bit 0 using the two low address bits still in wb.result.
-  assign shifted = raw >> (wb.result[1:0] << 3);
+  //assign shifted = raw >> (wb.result[1:0] << 3);
+  assign shifted = raw >> {wb.result[1:0], 3'b000};
 
   // TODO (Assignment 1.6): sign- or zero-extend according to wb.funct3
   // (lb 000, lh 001, lbu 100, lhu 101, lw 010).

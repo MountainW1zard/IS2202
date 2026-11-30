@@ -68,6 +68,7 @@ module execute
       aluOR:    alu_res = A | B;
       aluAND:   alu_res = A & B;
       // TODO (Assignment 4.1): aluSELB, rd = rs2 if rs1[0] else 0
+      aluSELB:	alu_res = A[0] ? B : 0;
       default: alu_res = '0;
     endcase
   end // taken = J_BRANCH & !J_NONE
