@@ -1,0 +1,15 @@
+2.1
+
+	1) Scratchpad memory seen by the host, the core itself and the JTAG which the host
+		uses to communicatewith the core has access here.
+	2) SDRAM, 64 MB, external memory
+
+	3) 
+	c0: 30 Mhz; sdram.clk, video_pixel_buffer_dma_0.clk, video_rgb_resampler_0, 
+		video_scaler_0, video_dual_clock_buffer_0
+		
+	c1: 30 Mhz, nothing?
+
+	c2: 25 Mhz, video_dual_clock_buffer, video_vga_controller
+
+	clk_50: 50 mhz, typ allt

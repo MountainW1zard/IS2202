@@ -1,0 +1,172 @@
+1.1
+	1) 
+		Any pair of R-type instructions (assuming base ISA, in general any ALU 
+		instructions that use two source registers), where the latter does not 
+		depend on the former, these are the only ones that use two registers and can be 
+		run by both slots.
+
+		Ex 1:
+			add x5, x1, x2
+			add x6, x3, x4
+
+		Ex 2:
+			lui  x5, 1337
+			addi x6, x1, 10
+
+	2) 
+		Since the newer of the two instructions is run on Port 1, if Port 0 is allowed
+		to write instead, this will result in the register never being updated with the
+		correct value which is supposed to be stored there after the two instructions
+		have executed. Effectively the newer instructions result would be overwritten
+		by the older one's.
+
+		add x5, x1, x2
+		add x5, x3, x4
+
+	3)
+		Any instruction reading both registers being written during its decode stage
+		would result in a stale value from the register being written by Port 1.
+
+		add x5, x1, x2
+		add x6, x3, x4
+		NOP
+		NOP					// 2 NOPS fill one cycle
+		NOP					// beq can not be run on Port 1, so this NOP fills this cycle
+		beq x6, x5, 0x420 	// Stale rs0
+
+1.2
+	1) Because we do not currently have a way either of addressing rows independently 
+		between banks nor putting the instructions in the correct order. If we wanted to 
+		fetch at 8k + 4 and 8k + 8 we would need to address row k in bank 1 and row 
+		k + 1 in bank 0, and put bank 1's instruction before ([63:32]) bank 0's in the 
+		InstrPair.
+
+	2) 2 instructions plus read/write one word = 2 * 4 + 1 * 4 = 12 bytes/cycle.
+
+1.3
+	1) The pc is not updated, and so the scratchpad will deliver the same instruction set
+		on the cycle after the stall, ...
+
+1.4
+	1) DRAW PIPELINE DIAGRAM
+		FETCH -> PRE-DECODE -> DECODE -> EXECUTE -> MEMORY -> WRITEBACK
+		Branch resolves in Execute, taken branch costs three bubbles (cycles).
+
+	2) Since the scratchpad has a one cycle latency, the current cycles fetch will
+		deliver it's instructions in the next cycle, which can not be stopped, so in
+		order to prevent overlowing the buffer, the predecoder has to "look ahead".
+		And it must assert full at 3 since a stall or hold could cause the total 
+		increase in buffered instructions during a cycle to be 2, and if the buffer
+		is at 3 when this happens it will overflow. The full-flag must take into
+		account the maximum possible increase in buffered instrctions.
+
+	3) If every pair can issue together there will always be two instructions coming in
+		and two going out, which a 2-word buffer can accomodate, but as soon as one
+		pair can not issue together, the buffer will need to hold the unissued one
+		together with two newly fetched instructions in the next cycle, which of course
+		would not work.
+
+	4) Allow all instrctions in slot 0. 
+		Allow slot 1 to read register written by slot 0 (if slot 0 alu only?)
+		??Allowing loads and stores in slot 1.
+
+		Allowing loads and stores in slot 0 would require no extra hardware, there is no
+		conflict here, other than the potential write-read(?) dependency if slot 1 reads
+		a register that slot 0 writes, but this is already built. 
+		Branches (and jumps) would require extra hardware in order to signal redirects to
+		slot 1.  (from slot 0 EX to slot 1 EX).
+		Allowing slot 1 to read slot 0 writes requires hardware to enable forwarding 
+		slot 0's ALU result to slot 1's ALU input. This goes in Execute.
+		??Loads and store in slot 1 would require in slot 1's EX to support the
+		address calculations, you would have to add a MEM stage to it, and the hazard
+		unit would need to be able to handle dependencies in Slot 1 as well.
+		
+1.5
+	1) In Lab 1, the decoder was directly after the fetch stage, and since the scratchpad
+		cannot be held, its output and thus the instruction input to the decoder could
+		not be stopped from updating. Here we have the pre-decode stage between fetch and
+		decode, which handles this through use of its buffer, that is, the pre-decode
+		keeps presenting the same instruction to the decoder and buffers the incoming
+		instructions.
+
+1.6
+	Kom ihåg att kolla upp korrekt case (uppdaterat på KTH dator, från förra lab)
+	1) The cases (and logic) for jumps, branches, loads, stores, system ops, the csr logic
+	and it's counters. (and register file was removed in 1.5)
+	2) Because if it is valid it will be counted by the CSR, when EX sends back the valid
+	signal for the instruction to decode (in slot 0). 
+	3) The pc that's in the IssuePacket is that of the previous instruction, the one in
+		Slot 0 that is, so any pair that has AUIPC in slot 1 for example
+		ADD CONCRECT EXAMPLE
+		addi x5, x0, 1
+		auipc x6, 0x1
+		CHECK TESTBENCH
+
+1.7
+	1) Slot 0's register would work fine as usual, as the hold logic is
+		implemented for it, but the result in Slot 1 would be lost, as it would be
+		overwritten by the result in the new MemPacket from the younger Slot 1
+		instruction.
+
+	2) I see two possible to solutions to this, differentiated by different pairing
+	   rules, but all would require Slot 1 to extend it's writeback to handling loads:
+	   - The pairing rule allows only one slot to execute a load/store, although it may
+	   be in either slot:
+	   	This would require the memory stage to extend to signals to the scratchpad so 
+		that it accounts for either slot doing a memory request, and selecting the
+		address from the correct slot and whatnot as well as a multiplexer to
+		send forth the result from the scratchpad on the right slot. The scratchpad
+		itself would not need any extra hardware.
+	   - The pairing rule allows both slots to run a load/store at the same time:
+	     This could be done in two ways, either by adding a second B port, allowing both
+		 slots to read/write at the same time, this would also require some hardware to
+		 ensure that ordering remains correct (ex: write after write, younger result wins).
+		 The memory would also of course need to duplicate all the signals to the 
+		 scratchpad.
+		 Alternatively, a buffer could be implemented to perform the two 
+		 memory operations one after another, and keep stalling until both have been
+		 completed. This would avoid need to implement a second memory port, but the
+		 buffering and control logic would also add hardware. With some additional 
+		 hardware the scratchpad could also check for dependencies and optimize between 
+		 the two requests (read-after-read, write-after-write, read-after-write).
+	
+1.8
+	1) In the same cycle, Slot 1 always writes last, so when they write to the same
+		register it overwrites Slot 0's result, and thus overwrites it which is correct 
+		since Slot 1 is the younger result.
+
+	2) Because Slot 1 can not perform loads, it's result always comes from the ALU, so it
+	never needs any data from the scratchpad and thus it will never need to hold preserve
+	such a result during a hold.
+
+1.9
+	1) Because Slot 1 has the younger result, which is the one that instruction receiving
+	the forward actually wants.
+	
+	addi x2, x0, 1
+	addi x2, x0, 2
+
+	addi x3, x2, 3 // x2 should be x0 + 2 here, not x0 + 1
+	...
+
+	2)
+							1	2	3	4	5	6	7	
+	add		x5, x1, x2		IF  PD 	ID	EX	MEM	WB
+	add		x6,	x3, x4		IF	PD	ID	EX	MEM	WB
+											|
+											fwd_rs1 = FWD_MEM
+											fwd_rs2 = FWD_MEM1
+											fwd1_rs1 = FWD_NONE
+											fwd1_rs2 = FWD_NONE
+											|
+	add		x7,	x5,	x6			IF	PD	ID	EX	MEM	WB
+	addi 	x8, x0, 1			IF	PD	ID	EX	MEM	WB
+
+	3) The instructions are issued as a pair and have to remain synchronized, if Slot 1
+	is not stalled then it will run ahead of Slot 0, this could cause issues with
+	ordering/pairing.
+
+1.10
+	1) Slot 0's execute result would need to be forwarded to the port that wants to read
+		it in Slot 1. This can be done combinationally in the same cycle, but it would 
+		lengthen the critical path, lowering the maximum frequency.

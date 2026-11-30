@@ -1,0 +1,201 @@
+1.1
+	1) A can be zero, rs1 or pc. B can be imm, rs2 or 4, described by the enums 
+	Op1_t and Op2_t in riscv-lib and communicated through ExecPacket
+	rs1 and rs2 can also represent forwarded values, signalled 
+	by `fwd_rs1` and `fwd_rs2`.
+	2) Calculated in execute by PC + imm for conditional branch and JAL, or rs1 + imm
+	for JALR (with bit 0 clear). A branch/jump occuring is signalled by execute through
+	`redirect` which contains `taken` and `target`.
+	3) They could be calculated in the decode stage, allowing for fewer instructions to
+	be flushed. (but requiring more hardware in the decoder and more complex hazard
+	handling, as the decoder might need register values to be forwarded, and they might
+	not even be available yet).
+
+1.2
+
+	1)
+	req: signals that an instruction is requesting memory access (load/store - read/write)
+	internal: signals whether or not the address is on the scratchpad,
+		communicated by bit 31, clear means internal and set means external.
+	ext_req: req & !internal, signals that there is a request, and it is external.
+	wait_ext: signals that an external request has to wait for the avalon bus 
+		(decided by ext_req & avm_waitrequest)
+	hold: signals the rest of the pipeline to pause while the external request
+		is being handled.
+		
+	If they are disabled:
+	req: no requests can be issued, loads and stores can not access memory
+	internal: requests can go to the wrong place as scratchpad and external accessess
+		can not be differentiated
+	ext_req: external (SDRAM and peripherals) can not be accessed
+	wait_ext: will not be able to detect the need to wait for the avalon bus
+	hold: the rest of the pipeline will not know that it needs to wait
+
+1.3
+
+	1) Instructions are word (32 bit) aligned, each address technically goes to a byte,
+	so to increment by one full instruction on each clock we need to increment the
+	address by 4.
+	2) `redirect` comes from execute, when a branch or jump has been taken.
+
+1.4
+	1)
+	rs1: R, I, S, B
+	rs2: R, S, B
+	If a load incorrectly reports id_rs2 and it matches the register being written in 
+	exec the hazard unit will detect a dependency, stall the processor and forward from
+	mem, resulting in the second load reading forwarded rs2 value, instead of the imm
+	value which is supposed to be used.
+
+	2) This solves the writeback/decode data hazard, but data hazards can still happen
+	with instructions in execute and memory.
+	respectively.
+
+	3) It does not stall, and an instruction will always be fetched, stopping the PC
+	does not preserve the decoders instruction, so it must be saved.
+
+	4) They select OP1_PC and OP2_FOUR, so the ALU produces pc + 4.
+	For jump targets, JAL calculates PC + imm and JALR rs1 + imm, this is calculated
+	separately in the execute (in base), which is either rs1 if J_JALR is decoded,
+	pc if not, and then immediate is added (and if JALR the lowest bit is cleared).
+
+1.5
+
+	1)
+						1	2	3	4	5	6	7
+	lw 	x5, 0(x1) 		IF	ID	EX	MEM	WB   
+										|
+										FWD_WB
+										|
+	add x6, x5, x5			IF	ID*	ID	EX	MEM	WB
+								stall
+
+
+	add x5, x1, x2		IF	ID	EX	MEM	WB
+									|
+									FWD_MEM
+									|
+	add x6, x5, x5			IF	ID	EX	MEM	WB
+
+
+	add x5, x1, x2		IF 	ID	EX	MEM	WB
+										|
+	addix3, x4, 10			IF 	ID 	EX	MEM	WB
+										|
+										FWD_WB
+										|
+	add x6, x5, x5				IF 	ID	EX	MEM	WB
+
+	2) It is whether or not the registers being written and read coincide that matters.
+	Removing the x0 tests could result in false hazards, as x0 can never create a
+	dependency, as it is always known to be 0.
+
+	lw	x0, 0(x1)
+	add x5, x0, x3
+
+1.6
+
+	1) It signals what width (byte, half, word), and type (signed, unsigned) of load
+	it is.
+	2) mem_rd signals that it's a load and writeback then selects the memory data,
+		otherwise the alu result.
+
+1.7
+
+	1) Port A is only for instruction fetch, so here it can only be that.
+	Port B is both for the memory stage and for the host, memory stage signals d_req if
+	it needs access.
+
+	2) A soft reset happens if status[1] is written, the fetch, decode, execute and
+	memory are affected, and this is handled by resetting their states(doing a NOP).
+
+2.1
+
+2.1
+
+	1) Scratchpad memory seen by the host, the core itself and the JTAG which the host
+		uses to communicatewith the core has access here.
+	2) SDRAM, 64 MB, external memory
+
+	3)
+	c0: 30 Mhz; sdram.clk, video_pixel_buffer_dma_0.clk, video_rgb_resampler_0,
+		video_scaler_0, video_dual_clock_buffer_0
+
+	c1: 30 Mhz, sdram
+
+	c2: 25 Mhz, video_dual_clock_buffer, video_vga_controller
+
+	clk_50: 50 Mhz, most things
+
+2.2
+
+	1)
+						occupied	total		share
+	logic element		7591		49760		15%
+	comb funcs			6912		49670		14%
+	dedic logic regs	4278		49670		9%
+	total regs			4347
+	pins				164			360			46%
+	mem bits			206592		1677312		12%
+	plls				1			4			25%
+
+	2) It uses 3777 logic cells, 1657 registers, 131072 mem bits and 16 m9k mem blocks
+
+	3) 60,15 Mhz
+
+	4) From scratchpad memory, through writeback and execute, to the pc in fetch
+	This correspends to a load instruction followed by a dependent branch instruction.
+
+
+3.1
+	1) 4 bytes per second * 50 000 000 hz = 200 MB/s
+	2) 2 bytes per second * 30 000 000 hz = 60 MB/s
+	3) The scratchpad, by ~3.3 times.
+
+
+	1) Observed, 57 MB/s which is ~1/4 of the theoretical, this is due to the other
+	instructions (loop control, address calculation etc)
+
+	2) ~5 MB/s, caused by mem memory access latency, cpu stalls and waiting for 
+	SDRAM accesses.
+
+	3) One method is loop unrolling, reducing the number of loop-control and branch
+	instructions per word copied.
+
+	4) We measured and increase to 122 MB/s on the scratchpad, about 2.14x speedup and
+	the sdram remained around 5 MB/s, sdram is not as affected by the programs control
+	flow, but rather memory access latency.
+
+
+4.1
+	1)
+	selb is like czero.eqs, but the registers are inverted and the condition only 
+	looks at the first bit.
+	2) decoder reports src regs through id_rs1 and id_rs2, the hazard detects 
+	dependencies through this, and signals throught fwd_rs1 and fwd_rs2 to execute
+	A needed stall might not happen, forwarding might notbe signalled resulting in
+	wrong values used in the selb execution.
+
+crc
+				scratchpad		sdram	
+cycles			157699			3 649 124
+instrctions		123935			1 988 857
+ipc				0,795			0,547
+
+matmul			
+cycles			699 291			1 085 963
+instr			567 737			567 736
+ipc 			0,812			0,523
+
+SELB----------------
+
+crc
+
+cycles			124 931			3 130 953
+instr			92 167			1 474 569	
+ipc				0,743			0,471
+
+matmul
+cycles			568 217			961 462
+instr			436 603			436 662
+ipc				0,768			0,454
